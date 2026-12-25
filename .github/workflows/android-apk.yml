@@ -27,25 +27,31 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Check Gradle project
+      - name: Extract MILKY project
         run: |
-          echo "Searching for Gradle project..."
-          find . -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "gradlew"
+          unzip -o MILKY-fixed-project.zip -d milky-project
+          find milky-project -type f \( -name "settings.gradle" -o -name "settings.gradle.kts" \)
 
-      - name: Build Debug APK
+      - name: Build MILKY APK
         run: |
+          PROJECT_DIR=$(dirname "$(find milky-project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)")
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found in ZIP"
+            exit 1
+          fi
+          cd "$PROJECT_DIR"
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug
-          elif [ -f "./settings.gradle" ] || [ -f "./settings.gradle.kts" ]; then
-            gradle assembleDebug
           else
-            echo "ERROR: Gradle project not found."
+            echo "Gradle wrapper not found"
             exit 1
           fi
 
@@ -53,6 +59,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MILKY-APK
-          path: "**/build/outputs/apk/**/*.apk"
+          path: "milky-project/**/build/outputs/apk/**/*.apk"
           if-no-files-found: error
           retention-days: 14
