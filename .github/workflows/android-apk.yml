@@ -1,0 +1,58 @@
+
+name: Build MILKY Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build MILKY APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Check Gradle project
+        run: |
+          echo "Searching for Gradle project..."
+          find . -name "settings.gradle" -o -name "settings.gradle.kts" -o -name "gradlew"
+
+      - name: Build Debug APK
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug
+          elif [ -f "./settings.gradle" ] || [ -f "./settings.gradle.kts" ]; then
+            gradle assembleDebug
+          else
+            echo "ERROR: Gradle project not found."
+            exit 1
+          fi
+
+      - name: Upload MILKY APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MILKY-APK
+          path: "**/build/outputs/apk/**/*.apk"
+          if-no-files-found: error
+          retention-days: 14
