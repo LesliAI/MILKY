@@ -46,7 +46,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -o MILKY-fixed-project.zip -d milky-project
+          unzip -o MILKY_Chrome_Complete_Source.zip -d milky-project
 
       - name: Build APK
         run: |
