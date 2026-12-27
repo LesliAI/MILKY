@@ -44,8 +44,8 @@ jobs:
             "build-tools;34.0.0"
 
       - name: Extract project
-        run: |
-          unzip -o MILKY_Chrome_Complete_Source.zip -d milky-project
+  run: |
+    unzip -o MILKY_Chrome_Incognito_v05.zip -d milky-project
 
       - name: Build APK
         run: |
